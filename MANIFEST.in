@@ -1,0 +1,5 @@
+include README.md
+recursive-include src/renocore *.c *.inc *.h
+recursive-include tests *.py *.c
+recursive-include scripts *.sh *.py
+global-exclude *.so *.o *.py[cod]

@@ -1,0 +1,40 @@
+name: CPU tests
+on: [push, pull_request, workflow_call]
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  JAX_PLATFORMS: cpu
+  JAX_ENABLE_X64: "1"
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        native: ["0", "1"]
+    env:
+      RENOCORE_NATIVE: ${{ matrix.native }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install '.[test,jax]' 'numpy==2.2.6' 'scipy==1.15.3' 'jax==0.6.2'
+      - run: python -m pytest -q tests
+      - if: matrix.native == '0'
+        run: |
+          bash scripts/sanitize_native.sh
+          bash scripts/sanitize.sh
+  min-deps:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.10"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install '.[test]' numpy==1.22.4 scipy==1.13.1 threadpoolctl==3.2.0
+      - run: python -m pytest -q tests
