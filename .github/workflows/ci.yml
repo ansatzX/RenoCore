@@ -9,7 +9,7 @@ env:
   JAX_ENABLE_X64: "1"
 jobs:
   linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         native: ["0", "1"]
@@ -27,7 +27,7 @@ jobs:
           bash scripts/sanitize_native.sh
           bash scripts/sanitize.sh
   min-deps:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ["3.9", "3.10"]
